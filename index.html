@@ -309,6 +309,7 @@ body:has(#app.wide) .demo{margin-left:248px}
 @media(max-width:699px){.rtabs{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.rtabs .btn{flex:0 0 auto;width:auto!important;min-width:136px;padding:8px 16px;scroll-snap-align:start}}
 .rulecard p{margin:4px 0}.rulecard .btn{margin-top:8px}
 .flist{padding:0 12px 12px;display:grid;gap:10px}.frow{border:1px solid rgba(148,163,184,.25);border-left-width:6px;border-radius:12px;padding:10px 12px;background:rgba(148,163,184,.08);color:inherit}.frow.ok{border-left-color:#22c55e;background:rgba(34,197,94,.12)}.frow.warn{border-left-color:#eab308;background:rgba(234,179,8,.12)}.frow.bad{border-left-color:#ef4444;background:rgba(239,68,68,.14)}.frow.dim{opacity:.5}.frow .fh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.frow .fh .tag{margin-left:auto}.fn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fnm{background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.4);border-radius:999px;padding:3px 10px;font-size:14px;color:inherit}.fnm.in{border-color:#22c55e;color:#4ade80}.fnm.ret{border-style:dashed}.hlist{margin-top:12px;display:grid;gap:8px}.hrow{border-left:4px solid #3b82f6;background:rgba(59,130,246,.12);border-radius:8px;padding:8px 12px}.encard{margin-bottom:12px}
+.nav button{text-align:left}@media(max-width:1023px){.nav button{text-align:center}}
 .demo{background:#1a2333;color:#fff;text-align:center;font-weight:600;font-size:14px;line-height:1.35;padding:8px 14px}
 </style>
 </head>
@@ -330,11 +331,12 @@ var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,
 var LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01IC01IDQwIDQwIj48cmVjdCB4PSItNSIgeT0iLTUiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjkiIGZpbGw9IiMxZjVmZDYiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMiAzaDI2djZIMnpNMiAxMmgxOHY2SDJ6TTIgMjFoMjZ2NkgyeiIvPjwvc3ZnPg==';
 var COMPANY='Empresa de ejemplo', KEY='estrat-proto-3', MIN=60000, PRE=5*MIN, DEMO='1234', OPEN=true; /* OPEN: solo para la demostración con datos ficticios; la versión real exige autenticación */
 var ACCT='seg';try{if(localStorage.getItem('evigia-acct')==='barrio'){ACCT='barrio';KEY='estrat-proto-b';COMPANY='Complejo Los Álamos'}}catch(e){}
-var MODS=ACCT==='barrio'?['res','reg','paq','eqp','inf']:['people','plan','reg','posts','equip','eqp','today','rules','encs'];
+var MODS=ACCT==='barrio'?['res','reg','paq','eqp','inf']:['people','plan','reg','posts','equip','eqp','today','rules','encs','eval','unif','curs','pay','fact'];
 function hasMod(k){return MODS.indexOf(k)>-1}
 var EQTAB=ACCT==='barrio'?'eqp':'equip';
 function ENC(){return ACCT!=='barrio'&&!!db&&!!db.session&&db.session.role==='boss'&&db.session.kind==='enc'}
 function scopePosts(){if(!ENC()||!db.session.enc)return null;var n=(db.encs||[]).filter(function(x){return x.id===db.session.enc})[0];return n?n.posts:null}
+function SUP(){var n=ENC()&&db.session.enc?(db.encs||[]).filter(function(x){return x.id===db.session.enc})[0]:null;return !!n&&n.kind==='sup'}
 function encName(){var n=ENC()&&db.session.enc?(db.encs||[]).filter(function(x){return x.id===db.session.enc})[0]:null;return n?n.name:''}
 var scoped=false;
 function withScope(fn){var sp=scopePosts();if(!sp||scoped)return fn();
@@ -346,7 +348,7 @@ function withScope(fn){var sp=scopePosts();if(!sp||scoped)return fn();
   return fn()}
  finally{for(var n in k)db[n]=k[n];scoped=false}}
 function myServices(){var sp=scopePosts();return services().filter(function(p){return !sp||sp.indexOf(p.id)>-1})}
-function secOn(x){return hasMod(x[0])&&!(x[0]==='eqp'&&ACCT!=='barrio')&&!(ENC()&&(x[0]==='people'||x[0]==='posts'||x[0]==='rules'||x[0]==='encs'))}
+function secOn(x){return hasMod(x[0])&&!(x[0]==='eqp'&&ACCT!=='barrio')&&!(ENC()&&(x[0]==='people'||x[0]==='posts'||x[0]==='rules'||x[0]==='encs'||x[0]==='unif'||x[0]==='curs'||x[0]==='pay'||x[0]==='fact'))&&!(x[0]==='eval'&&ENC()&&!SUP())&&!(x[0]==='equip'&&SUP())}
 var TYPES=['Novedad','Ingreso no autorizado','Daño o rotura','Falla técnica','Emergencia médica','Otro'];
 var KINDS=['Visita','Delivery','Proveedor','Vehículo','Otro'];
 if(ACCT==='barrio')KINDS.push('Residente','Autorizado');
@@ -391,7 +393,7 @@ function seedSeg(){return{offset:0,session:null,
   return o})),
  residents:[{id:'r1',post:'p1',name:'Rodrigo Pérez (ejemplo)',addr:'Calle de Ejemplo 123',phone:'000 000 001'},{id:'r2',post:'p1',name:'Ana Muestra (ejemplo)',addr:'Calle de Ejemplo 456',phone:'000 000 002'}],
  notices:[{id:'n1',res:'r2',kind:'Visita',who:'Visita de ejemplo',plate:'',at:Date.now(),by:'Encargado',used:null}],
- shifts:[],reports:[],access:[],plan:[],leave:[],auth:seedAuth(),equip:seedEquip().concat(EQSEG.equip),checks:EQSEG.checks,bossPhone:'000 000 000',encs:[{id:'g1',name:'Encargado Mañana',posts:['p2','p3']},{id:'g2',name:'Encargado Tarde',posts:['p3','p4']}],crit:[{id:'k1',kind:'Accidente laboral',post:'p2',emp:'e2',text:'Un guardia se resbaló en la escalera del depósito. No hubo lesiones graves (ejemplo).',at:Date.now()-86400000,by:'Encargado Mañana'}],disc:[{id:'d1',emp:'e2',post:'p2',kind:'obs',why:'Tardanza',text:'Llegó tarde varias veces en el mes anterior (ejemplo).',at:Date.now()-40*86400000,by:'Encargado Mañana',status:'leg'},{id:'d2',emp:'e2',post:'p2',kind:'obs',why:'Conducta',text:'Se retiró del puesto sin avisar al encargado (ejemplo).',at:Date.now()-3*86400000,by:'Encargado Mañana',status:'elev'}],rules:{tolMin:15,tolMode:'month',obsBefore:1,faltas:0}}}
+ shifts:[],reports:[],access:[],plan:[],leave:[],auth:seedAuth(),equip:seedEquip().concat(EQSEG.equip),checks:EQSEG.checks,bossPhone:'000 000 000',encs:[{id:'g1',name:'Encargado Mañana',kind:'enc',posts:['p2']},{id:'g2',name:'Encargado Tarde',kind:'enc',posts:['p3']},{id:'g3',name:'Supervisor Zona Centro',kind:'sup',posts:['p2','p3','p4']}],crit:[{id:'k1',kind:'Accidente laboral',post:'p2',emp:'e2',text:'Un guardia se resbaló en la escalera del depósito. No hubo lesiones graves (ejemplo).',at:Date.now()-86400000,by:'Encargado Mañana'}],disc:[{id:'d1',emp:'e2',post:'p2',kind:'obs',why:'Tardanza',text:'Llegó tarde varias veces en el mes anterior (ejemplo).',at:Date.now()-40*86400000,by:'Encargado Mañana',status:'leg'},{id:'d2',emp:'e2',post:'p2',kind:'obs',why:'Conducta',text:'Se retiró del puesto sin avisar al encargado (ejemplo).',at:Date.now()-3*86400000,by:'Encargado Mañana',status:'elev'}],rules:{tolMin:15,tolMode:'month',obsBefore:1,faltas:0}}}
 var db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.posts)db=seed();
 if(!db.plan)db.plan=[];
@@ -404,7 +406,16 @@ if(!db.crit)db.crit=[];
 if(!db.disc)db.disc=[];
 if(!db.rules)db.rules={tolMin:15,tolMode:'month',obsBefore:1,faltas:0};
 if(!db.hand)db.hand=[];
-if(!db.encs)db.encs=ACCT==='barrio'?[]:[{id:'g1',name:'Encargado Mañana',posts:['p2','p3']},{id:'g2',name:'Encargado Tarde',posts:['p3','p4']}];
+if(!db.encs)db.encs=ACCT==='barrio'?[]:[{id:'g1',name:'Encargado Mañana',kind:'enc',posts:['p2']},{id:'g2',name:'Encargado Tarde',kind:'enc',posts:['p3']},{id:'g3',name:'Supervisor Zona Centro',kind:'sup',posts:['p2','p3','p4']}];
+if(ACCT!=='barrio')db.encs.forEach(function(g){if(!g.kind)g.kind='enc';if(g.kind==='enc'&&g.posts.length>1)g.posts=g.posts.slice(0,1)});
+
+function seedR6(){var E=db.emps,id=function(i){return (E[i]||E[0]||{}).id};
+ if(!db.evals)db.evals=[];if(!db.moves)db.moves=[];
+ if(!db.unif)db.unif=[{id:'u1',emp:id(0),item:'Camisa',at:ahead(-200),renew:ahead(-10)},{id:'u2',emp:id(0),item:'Botas',at:ahead(-150),renew:ahead(20)},{id:'u3',emp:id(1),item:'Campera',at:ahead(-60),renew:ahead(300)},{id:'u4',emp:id(2),item:'Pantalón',at:ahead(-170),renew:ahead(8)}];
+ if(!db.curs)db.curs=[{id:'c1',emp:id(0),name:'Curso de vigilador',date:ahead(-5)},{id:'c2',emp:id(1),name:'Primeros auxilios',date:ahead(25)},{id:'c3',emp:id(2),name:'Manejo de extintores',date:ahead(200)},{id:'c4',emp:id(3),name:'Curso de vigilador',date:ahead(90)}];
+ if(!db.facts)db.facts=[{id:'f1',kind:'pagar',who:'Proveedor de uniformes',num:'A-1042',amount:18500,due:ahead(-3),paid:null},{id:'f2',kind:'pagar',who:'UTE',num:'',amount:12300,due:ahead(6),paid:null},{id:'f3',kind:'cobrar',who:'Edificio de oficinas (ejemplo)',num:'B-210',amount:84000,due:ahead(12),paid:null},{id:'f4',kind:'cobrar',who:'Predio industrial (ejemplo)',num:'B-209',amount:96000,due:ahead(-8),paid:null}];
+ if(!db.pay)db.pay={rate:250,paid:{}}}
+if(ACCT!=='barrio')seedR6();
 if(db.bossPhone===undefined)db.bossPhone='';
 var RPTS={p1:[['k1','Portón principal'],['k2','Garaje'],['k3','Azotea']],p2:[['k4','Portón de carga'],['k5','Fondo del depósito'],['k6','Oficina']]};
 db.posts.forEach(function(p){if(p.points===undefined&&RPTS[p.id])p.points=RPTS[p.id].map(function(x){return{id:x[0],name:x[1]}})});
@@ -581,10 +592,11 @@ function demoPanel(){var boss=ui.role==='boss';
  '<div id="acctsw"><h3>Tipo de cuenta de la demostración</h3><p class="mute">Cada cliente ve solo los módulos que contrata.</p><div class="seg"><button class="btn" data-a="acct" data-v="seg" aria-pressed="'+(ACCT==='seg')+'">Empresa de seguridad</button><button class="btn" data-a="acct" data-v="barrio" aria-pressed="'+(ACCT==='barrio')+'">Complejo residencial</button></div></div>'+
  '<div id="howto"><h3>Cómo probarlo</h3>'+(ACCT==='barrio'?'<p>1. Entrá como <b>Encargado</b> y mirá <b>Residentes</b>: unidades, vehículos y autorizados.</p><p>2. Entrá como <b>Empleado</b> (usuario <span class="mono">guardia1</span>), marcá la entrada y en <b>Registrar llegada</b> buscá una matrícula, por ejemplo <span class="mono">AAA 1001</span>, o una unidad.</p>':'<p>1. Entrá como <b>Encargado</b> y en <b>Turnos</b> asigná un turno a <b>Guardia A</b>.</p><p>2. Cerrá sesión y entrá como <b>Empleado</b> (usuario <span class="mono">guardia1</span>): vas a ver a dónde ir, el horario y la tarea.</p>')+'<p class="mute">Usuario de prueba: <span class="mono">'+(boss?'encargado':'guardia1 o guardia2')+'</span></p></div></div>'}
 function roleCard(a,v,ic,t,sub,open){return '<button class="rolecard" data-a="'+a+'" data-v="'+v+'"'+(open===undefined?'':' aria-expanded="'+open+'"')+'><span class="ico">'+icon(ic)+'</span><span class="rt"><b>'+t+'</b><small>'+sub+'</small></span><i aria-hidden="true">'+(open?'⌃':'›')+'</i></button>'}
-function login(){var op=!!ui.empOpen,hasE=ACCT!=='barrio'&&db.encs&&db.encs.length>0,eo=hasE&&!!ui.encOpen;
+function login(){var op=!!ui.empOpen,hasE=ACCT!=='barrio'&&db.encs&&db.encs.some(function(g){return g.kind!=='sup'}),hasS=ACCT!=='barrio'&&db.encs&&db.encs.some(function(g){return g.kind==='sup'}),eo=hasE&&!!ui.encOpen,so=hasS&&!!ui.supOpen;
  return '<div class="lwrap">'+brandLogin()+'<div class="card lcard"><h1>Probar EVIGIA</h1><p class="mute">Elegí con qué rol querés entrar. No hace falta usuario ni contraseña.</p>'+notes()+
- '<div class="lroles">'+roleCard('enter','adm','chart','Empresa','Empleados, legajos, servicios y vencimientos. Ve todo.')+roleCard(hasE?'encsel':'enter',hasE?'':'enc','shield','Encargado','Turnos, novedades y control de equipos de sus servicios.',hasE?eo:undefined)+roleCard('empsel','','users','Empleado','Marcar entrada y salida, y reportar novedades.',op)+'</div>'+
- (eo?'<div class="lemps"><p class="mute">¿Con qué encargado de ejemplo querés entrar?</p>'+db.encs.map(function(g){return '<button class="btn" data-a="enter" data-v="enc:'+g.id+'">'+esc(g.name)+'<small>'+g.posts.map(function(id){return esc(pname(id))}).join(' · ')+'</small></button>'}).join('')+'</div>':'')+
+ '<div class="lroles">'+roleCard('enter','adm','chart','Empresa','Empleados, legajos, servicios y vencimientos. Ve todo.')+(ACCT==='barrio'?'':roleCard(hasS?'supsel':'enter',hasS?'':'enc','eye','Supervisor','Supervisa varios servicios y evalúa a los encargados.',hasS?so:undefined))+roleCard(hasE?'encsel':'enter',hasE?'':'enc','shield','Encargado','Controla su servicio: turnos, novedades y equipos.',hasE?eo:undefined)+roleCard('empsel','','users','Empleado','Marcar entrada y salida, y reportar novedades.',op)+'</div>'+
+ (so?'<div class="lemps"><p class="mute">¿Con qué supervisor de ejemplo querés entrar?</p>'+db.encs.filter(function(g){return g.kind==='sup'}).map(function(g){return '<button class="btn" data-a="enter" data-v="enc:'+g.id+'">'+esc(g.name)+'<small>'+g.posts.map(function(id){return esc(pname(id))}).join(' · ')+'</small></button>'}).join('')+'</div>':'')+
+ (eo?'<div class="lemps"><p class="mute">¿Con qué encargado de ejemplo querés entrar?</p>'+db.encs.filter(function(g){return g.kind!=='sup'}).map(function(g){return '<button class="btn" data-a="enter" data-v="enc:'+g.id+'">'+esc(g.name)+'<small>'+g.posts.map(function(id){return esc(pname(id))}).join(' · ')+'</small></button>'}).join('')+'</div>':'')+
  (op?'<div class="lemps"><p class="mute">¿Con qué empleado de ejemplo querés entrar?</p>'+db.emps.filter(function(x){return x.active&&x.user}).map(function(x){return '<button class="btn" data-a="enter" data-v="'+x.id+'" data-user="'+esc(x.user)+'">'+esc(x.name)+'<small>'+esc(x.role||'')+'</small></button>'}).join('')+'</div>':'')+
  '<p class="mute lnote">Demostración: los datos son de ejemplo y quedan solo en este dispositivo.</p></div></div>'}
 function ctlCard(s){
@@ -976,13 +988,58 @@ function handBoard(){var sv=myServices(),ids=sv.map(function(p){return p.id}),L=
   sel('h_post','Servicio',sv.map(function(p){return[p.id,p.name]}),sv[0]?sv[0].id:'')+'<label for="h_text">Qué le pasás al que entra</label><textarea id="h_text" data-f="h_text" placeholder="Ej.: Portón 2 con falla, llaves en recepción, visita esperada a las 16:00.">'+esc(val('h_text',''))+'</textarea><button class="btn main" data-a="addhand">Dejar traspaso</button>'+
   (L.length?'<div class="hlist">'+L.map(function(x){var p=by('posts',x.post);return '<div class="hrow"><b>'+esc(p?p.name:'Servicio')+'</b><span class="mute"> · '+esc(x.by)+' · '+fmt(x.at)+'</span><p>'+esc(x.text)+'</p></div>'}).join('')+'</div>':'<p class="mute" style="margin-top:10px">Todavía no hay traspasos.</p>')+'</div></section>';
  return h}
-function encsView(){var h='<p class="mute sub">Quiénes están a cargo de cada servicio. Un servicio puede tener varios encargados.</p>';
- (db.encs||[]).forEach(function(g){h+='<div class="card encard"><h3>'+esc(g.name)+'</h3>'+inp('gn_'+g.id,'Nombre','text',g.name)+'<p class="step" style="margin-top:12px">Servicios a cargo</p><div class="chips presets">'+services().filter(function(p){return !p.res}).map(function(p){return '<button data-a="etoggle" data-v="'+g.id+'|'+p.id+'" aria-pressed="'+(g.posts.indexOf(p.id)>-1)+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
-  '<div class="two"><div><button class="btn main" data-a="saveenc" data-v="'+g.id+'">Guardar</button></div><div><button class="btn red" data-a="delenc" data-v="'+g.id+'">'+(ui.confirm==='delenc'+g.id?'Tocá de nuevo para quitar':'Quitar encargado')+'</button></div></div></div>'});
- return h+'<div class="card"><h3>Nuevo encargado</h3>'+inp('g_name','Nombre del encargado','text','')+'<button class="btn main" data-a="addenc">Dar de alta</button></div>'}
+function encCard(g){var one=g.kind!=='sup';return '<div class="card encard"><h3>'+esc(g.name)+' '+tag(one?'':'ok',one?'Encargado':'Supervisor')+'</h3>'+inp('gn_'+g.id,'Nombre','text',g.name)+'<p class="step" style="margin-top:12px">'+(one?'Servicio a cargo (uno solo)':'Servicios a cargo (todos los que necesite)')+'</p><div class="chips presets">'+services().filter(function(p){return !p.res}).map(function(p){return '<button data-a="etoggle" data-v="'+g.id+'|'+p.id+'" aria-pressed="'+(g.posts.indexOf(p.id)>-1)+'">'+esc(p.name)+'</button>'}).join('')+'</div>'+
+  '<div class="two"><div><button class="btn main" data-a="saveenc" data-v="'+g.id+'">Guardar</button></div><div><button class="btn red" data-a="delenc" data-v="'+g.id+'">'+(ui.confirm==='delenc'+g.id?'Tocá de nuevo para quitar':'Quitar')+'</button></div></div></div>'}
+function encsView(){var E=db.encs||[],sp=E.filter(function(g){return g.kind==='sup'}),en=E.filter(function(g){return g.kind!=='sup'});
+ return '<p class="mute sub">Quiénes controlan los servicios. El supervisor puede tener varios y evalúa a los encargados; el encargado tiene un solo servicio. Un servicio puede tener varios encargados.</p>'+
+ '<div class="sech"><h2>Supervisores</h2></div>'+(sp.map(encCard).join('')||'<p class="card mute">Todavía no hay supervisores.</p>')+
+ '<div class="sech"><h2>Encargados</h2></div>'+(en.map(encCard).join('')||'<p class="card mute">Todavía no hay encargados.</p>')+
+ '<div class="card"><h3>Nuevo supervisor o encargado</h3>'+inp('g_name','Nombre','text','')+sel('g_kind','Cargo',[['sup','Supervisor'],['enc','Encargado']],'enc')+'<button class="btn main" data-a="addenc">Dar de alta</button></div>'}
 function srvEncs(p){var l=(db.encs||[]).filter(function(g){return g.posts.indexOf(p.id)>-1}).map(function(g){return esc(g.name)});return l.length?l.join(' · '):'Sin encargado asignado'}
-function slotsBox(p){var L=p.slots||[];return '<h2>Franjas y personal requerido</h2><p class="mute" style="margin-top:6px">Encargados: '+srvEncs(p)+'</p>'+(L.map(function(sl){return '<div class="card row"><div><b>'+esc(sl.name)+'</b><p class="mute">'+sl.from+' a '+sl.to+' · '+plural(parseInt(sl.need,10)||0,'persona','personas')+'</p></div><button class="btn small" data-a="delslot" data-v="'+sl.id+'">'+(ui.confirm==='delslot'+sl.id?'Tocá de nuevo':'Quitar')+'</button></div>'}).join('')||'<p class="mute">Sin franjas cargadas.</p>')+
+function slotsBox(p){var L=p.slots||[];return '<h2>Franjas y personal requerido</h2><p class="mute" style="margin-top:6px">Supervisores y encargados: '+srvEncs(p)+'</p>'+(L.map(function(sl){return '<div class="card row"><div><b>'+esc(sl.name)+'</b><p class="mute">'+sl.from+' a '+sl.to+' · '+plural(parseInt(sl.need,10)||0,'persona','personas')+'</p></div><button class="btn small" data-a="delslot" data-v="'+sl.id+'">'+(ui.confirm==='delslot'+sl.id?'Tocá de nuevo':'Quitar')+'</button></div>'}).join('')||'<p class="mute">Sin franjas cargadas.</p>')+
  '<div class="card"><h3>Agregar franja</h3>'+inp('sl_name','Nombre (Mañana, Tarde, Noche…)','text','')+'<div class="two"><div>'+inp('sl_from','Desde','time','06:00')+'</div><div>'+inp('sl_to','Hasta','time','14:00')+'</div></div>'+inp('sl_need','Personas requeridas','number','1','min="1" step="1" inputmode="numeric"')+'<button class="btn main" data-a="addslot">Agregar franja</button></div>'}
+
+function fmtM(n){return '$ '+Math.round(n).toLocaleString('es-UY')}
+function dueTag(d,verb){var st=status(d,1),t=st.t;if(verb==='fact')t=t.replace('Vencido','Vencida');if(verb==='unif')t=st.k==='exp'?'Reponer ya':(st.k==='soon'?'Reponer pronto':'Al día');if(verb!=='unif'&&st.k==='ok')t='Vigente';return '<span class="tag '+st.c+'">'+t+'</span>'}
+function dueCount(L,f,skip){var b=0,w=0;L.forEach(function(x){if(skip&&skip(x))return;var k=status(x[f],1).k;if(k==='exp')b++;else if(k==='soon')w++});return{b:b,w:w}}
+function dueState(k){var c,h='';
+ if(k==='curs')c=dueCount(db.curs||[],'date');else if(k==='unif')c=dueCount(db.unif||[],'renew');else if(k==='fact')c=dueCount(db.facts||[],'due',function(x){return x.paid});
+ else if(k==='eval')return tag('',plural(myEncs().length,'encargado','encargados'));
+ else if(k==='pay'){var ro=restOver(weekOf(day(now()))).length;return ro?tag('warn',plural(ro,'se pasa del límite','se pasan del límite')):''}
+ if(c){if(c.b)h+=tag('bad',plural(c.b,k==='fact'?'vencida':'vencido',k==='fact'?'vencidas':'vencidos'));if(c.w)h+=tag('warn',plural(c.w,'por vencer','por vencer'))}return h}
+function myEncs(){var sp=scopePosts();return (db.encs||[]).filter(function(g){return g.kind!=='sup'&&(!sp||g.posts.some(function(p){return sp.indexOf(p)>-1}))})}
+function stars(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
+function evalView(){var E=myEncs(),ids=E.map(function(g){return g.id}),L=(db.evals||[]).filter(function(x){return ids.indexOf(x.enc)>-1}).sort(function(a,b){return b.at-a.at});
+ var h='<p class="mute sub">Evaluá el desempeño de los encargados de tus servicios y, si hace falta, dejá una sanción.</p>';
+ if(!E.length)return h+'<p class="card mute">No hay encargados en tus servicios.</p>';
+ h+='<div class="flist" style="padding:0">'+E.map(function(g){var ev=L.filter(function(x){return x.enc===g.id&&x.kind==='eval'}),sa=L.filter(function(x){return x.enc===g.id&&x.kind==='sanc'}),last=ev[0];
+  return '<div class="frow '+(sa.length?'warn':(last&&last.score>=4?'ok':''))+'"><div class="fh"><b>'+esc(g.name)+'</b><span class="mute">'+g.posts.map(function(id){return esc(pname(id))}).join(' · ')+'</span>'+(sa.length?'<span class="tag bad">'+plural(sa.length,'sanción','sanciones')+'</span>':'')+'</div><p class="mute">'+(last?'Última nota: <b>'+stars(last.score)+'</b> '+last.score+'/5 · '+fmt(last.at):'Sin evaluaciones todavía')+'</p></div>'}).join('')+'</div>';
+ h+='<div class="card"><h3>Nueva evaluación o sanción</h3>'+sel('e_enc','Encargado',E.map(function(g){return[g.id,g.name]}),E[0].id)+sel('e_kind','Qué querés registrar',[['eval','Evaluación de desempeño'],['sanc','Sanción']],'eval')+sel('e_score','Nota (solo evaluación)',[['5','5 · Excelente'],['4','4 · Bueno'],['3','3 · Aceptable'],['2','2 · Flojo'],['1','1 · Muy flojo']],'4')+'<label for="e_text">Motivo o comentario</label><textarea id="e_text" data-f="e_text" placeholder="Qué observaste y qué se espera que mejore.">'+esc(val('e_text',''))+'</textarea><button class="btn main" data-a="addeval">Guardar</button></div>';
+ if(L.length)h+='<div class="sech"><h2>Historial</h2></div><div class="card">'+L.slice(0,10).map(function(x){var g=by('encs',x.enc);return '<div class="hrow" style="margin-bottom:8px"><b>'+esc(g?g.name:'')+'</b> '+(x.kind==='sanc'?'<span class="tag bad">Sanción</span>':'<span class="tag ok">'+stars(x.score)+'</span>')+'<span class="mute"> · '+esc(x.by)+' · '+fmt(x.at)+'</span><p>'+esc(x.text)+'</p></div>'}).join('')+'</div>';
+ return h}
+function moveBox(){if(ENC()&&!SUP())return '';var L=activeEmps().filter(function(e){return e.post}),sv=myServices().filter(function(p){return !p.res});if(!L.length||sv.length<2)return '';
+ var mv=(db.moves||[]).filter(function(m){return sv.some(function(p){return p.id===m.to||p.id===m.from})}).sort(function(a,b){return b.at-a.at}).slice(0,4);
+ return '<section class="card nsec"><div class="nh"><span class="tic ac">'+icon('users')+'</span><h2>Mover un guardia a otro servicio</h2></div><div style="padding:0 16px 14px">'+sel('m_emp','Guardia',L.map(function(e){return[e.id,e.name+' · '+pname(e.post)]}),L[0].id)+sel('m_to','Pasa a',sv.map(function(p){return[p.id,p.name]}),sv[0].id)+inp('m_why','Motivo','text','','placeholder="Ej.: falta de personal en el depósito"')+'<button class="btn main" data-a="addmove">Mover guardia</button>'+
+  (mv.length?'<div class="hlist">'+mv.map(function(m){return '<div class="hrow"><b>'+esc(ename(m.emp))+'</b><span class="mute"> · '+esc(pname(m.from))+' → '+esc(pname(m.to))+' · '+esc(m.by)+' · '+fmt(m.at)+'</span>'+(m.why?'<p>'+esc(m.why)+'</p>':'')+'</div>'}).join('')+'</div>':'')+'</div></section>'}
+function uniView(){var L=(db.unif||[]).slice().sort(function(a,b){return a.renew<b.renew?-1:1}),c=dueCount(L,'renew');
+ var h='<p class="mute sub">Uniformes entregados al personal y cuándo toca reponerlos.</p>'+(c.b||c.w?'<div class="lroles" style="margin-bottom:10px">'+(c.b?tag('bad',plural(c.b,'para reponer ya','para reponer ya')):'')+(c.w?tag('warn',plural(c.w,'por reponer pronto','por reponer pronto')):'')+'</div>':'');
+ h+=L.length?'<div class="flist" style="padding:0">'+L.map(function(x){var st=status(x.renew,1);return '<div class="frow '+st.c+'"><div class="fh"><b>'+esc(ename(x.emp))+'</b><span class="mute">'+esc(x.item)+' · entregado '+showDay(x.at)+' · reponer '+showDay(x.renew)+'</span>'+dueTag(x.renew,'unif').replace('class="tag','style="margin-left:auto" class="tag')+'</div><button class="btn small" data-a="delunif" data-v="'+x.id+'">'+(ui.confirm==='delunif'+x.id?'Tocá de nuevo para quitar':'Quitar')+'</button></div>'}).join('')+'</div>':'<p class="card mute">Todavía no hay entregas cargadas.</p>';
+ return h+'<div class="card"><h3>Registrar entrega</h3>'+sel('u_emp','Empleado',activeEmps().map(function(e){return[e.id,e.name]}),(activeEmps()[0]||{}).id)+sel('u_item','Prenda',simple(['Camisa','Pantalón','Campera','Botas','Gorra','Capa de lluvia']),'Camisa')+inp('u_at','Fecha de entrega','date',day(now()))+sel('u_months','Reponer en',[['3','3 meses'],['6','6 meses'],['12','12 meses']],'6')+'<button class="btn main" data-a="addunif">Guardar entrega</button></div>'}
+function cursView(){var L=(db.curs||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}),c=dueCount(L,'date');
+ var h='<p class="mute sub">Cursos y habilitaciones del personal, con aviso antes de que venzan.</p>'+(c.b||c.w?'<div class="lroles" style="margin-bottom:10px">'+(c.b?tag('bad',plural(c.b,'vencido','vencidos')):'')+(c.w?tag('warn',plural(c.w,'por vencer','por vencer')):'')+'</div>':'');
+ h+=L.length?'<div class="flist" style="padding:0">'+L.map(function(x){var st=status(x.date,1);return '<div class="frow '+st.c+'"><div class="fh"><b>'+esc(ename(x.emp))+'</b><span class="mute">'+esc(x.name)+' · vence '+showDay(x.date)+'</span>'+dueTag(x.date).replace('class="tag','style="margin-left:auto" class="tag')+'</div><button class="btn small" data-a="delcurs" data-v="'+x.id+'">'+(ui.confirm==='delcurs'+x.id?'Tocá de nuevo para quitar':'Quitar')+'</button></div>'}).join('')+'</div>':'<p class="card mute">Todavía no hay cursos cargados.</p>';
+ return h+'<div class="card"><h3>Agregar curso</h3>'+sel('k_emp','Empleado',activeEmps().map(function(e){return[e.id,e.name]}),(activeEmps()[0]||{}).id)+inp('k_name','Curso','text','Primeros auxilios')+inp('k_date','Fecha de vencimiento','date',ahead(365))+'<button class="btn main" data-a="addcurs">Guardar curso</button></div>'}
+function monthHours(emp,m){var sh=db.shifts.filter(function(x){return x.emp===emp&&monthOf(x.in)===m}),w=sh.reduce(function(a,x){return a+((x.out||now())-x.in)},0),pl=db.plan.filter(function(x){return x.emp===emp&&livePlan(x)&&monthOf(x.start)===m}).reduce(function(a,x){return a+(x.end-x.start)},0);return{w:w/36e5,p:pl/36e5}}
+function payView(){var m=monthOf(now()),R=db.pay.rate,rows=activeEmps().map(function(e){var x=monthHours(e.id,m);return{e:e,w:x.w,p:x.p,amt:x.w*R,paid:!!db.pay.paid[m+'|'+e.id]}}).filter(function(r){return r.w>0||r.p>0}).sort(function(a,b){return b.w-a.w||b.p-a.p});
+ var tot=rows.reduce(function(a,r){return a+r.amt},0),pd=rows.filter(function(r){return r.paid}).reduce(function(a,r){return a+r.amt},0),r1=function(n){return (Math.round(n*10)/10)+' h'};
+ var h='<p class="mute sub">Horas trabajadas y pagos del mes de '+monthName(m)+'.</p>'+restBoard(weekOf(day(now())))+'<div class="card"><h3>Valor de la hora</h3>'+inp('p_rate','Pesos por hora trabajada','number',R,'min="0" step="1" inputmode="numeric"')+'<button class="btn main" data-a="saverate">Guardar valor</button></div>'+
+  '<div class="sech"><h2>Pagos de '+monthName(m)+'</h2></div>';
+ h+=rows.length?'<div class="card"><div class="row"><span>Estimado a pagar</span><b>'+fmtM(tot)+'</b></div><div class="row"><span>Ya pagado</span><b>'+fmtM(pd)+'</b></div></div><div class="flist" style="padding:0">'+rows.map(function(r){return '<div class="frow '+(r.paid?'ok':'')+'"><div class="fh"><b>'+esc(r.e.name)+'</b><span class="mute">'+r1(r.w)+' marcadas · '+r1(r.p)+' planificadas · '+fmtM(r.amt)+'</span><span class="tag '+(r.paid?'ok':'warn')+'" style="margin-left:auto">'+(r.paid?'Pagado':'Por pagar')+'</span></div><button class="btn small" data-a="paytog" data-v="'+r.e.id+'">'+(r.paid?'Deshacer pago':'Marcar como pagado')+'</button></div>'}).join('')+'</div>':'<p class="card mute">Todavía no hay horas marcadas ni planificadas este mes.</p>';
+ return h}
+function factView(){var L=db.facts||[],op=function(k){return L.filter(function(x){return x.kind===k}).sort(function(a,b){return (a.paid?1:0)-(b.paid?1:0)||(a.due<b.due?-1:1)})},tot=function(k){return op(k).filter(function(x){return !x.paid}).reduce(function(a,x){return a+x.amount},0)};
+ var block=function(k,t,verb){var l=op(k);return '<div class="sech"><h2>'+t+'</h2><span class="mute">Pendiente '+fmtM(tot(k))+'</span></div>'+(l.length?'<div class="flist" style="padding:0">'+l.map(function(x){var st=x.paid?{c:'ok'}:status(x.due,1);return '<div class="frow '+st.c+(x.paid?' dim':'')+'"><div class="fh"><b>'+esc(x.who)+'</b><span class="mute">'+(x.num?esc(x.num)+' · ':'')+fmtM(x.amount)+' · vence '+showDay(x.due)+'</span>'+(x.paid?'<span class="tag ok" style="margin-left:auto">'+(k==='pagar'?'Pagada':'Cobrada')+'</span>':dueTag(x.due,'fact').replace('class="tag','style="margin-left:auto" class="tag'))+'</div><div class="two"><div><button class="btn small" data-a="factpaid" data-v="'+x.id+'">'+(x.paid?'Deshacer':(k==='pagar'?'Marcar pagada':'Marcar cobrada'))+'</button></div><div><button class="btn small" data-a="delfact" data-v="'+x.id+'">'+(ui.confirm==='delfact'+x.id?'Tocá de nuevo':'Quitar')+'</button></div></div></div>'}).join('')+'</div>':'<p class="card mute">Sin facturas.</p>')};
+ return '<p class="mute sub">Facturas por pagar y por cobrar, con aviso de vencimiento.</p>'+block('pagar','A pagar')+block('cobrar','A cobrar')+
+  '<div class="card"><h3>Nueva factura</h3>'+sel('f_kind','Tipo',[['pagar','A pagar (proveedor)'],['cobrar','A cobrar (cliente)']],'pagar')+inp('f_who','Proveedor o cliente','text','')+inp('f_num','Número (opcional)','text','')+inp('f_amount','Importe en pesos','text','','inputmode="decimal" placeholder="Ej.: 25.000"')+inp('f_due','Vence','date',ahead(30))+'<button class="btn main" data-a="addfact">Guardar factura</button></div>'}
 function bossNow(){
  var on=db.shifts.filter(function(s){return !s.out}).sort(function(a,b){return ctl(b).late-ctl(a).late||a.in-b.in});
  var ab=absent(),vu=openVul(),ex=lateExits(),h=(vu.length?'<h2 class="t-bad">Perímetro vulnerable ('+vu.length+')</h2>'+vu.map(function(r){return report(r,true)}).join(''):'')+(ex.length?'<h2 class="t-bad">Salida sin marcar ('+ex.length+')</h2>'+ex.map(function(s){return '<div class="card bad lateexit"><b>'+esc(ename(s.emp))+'</b><p class="mute">'+esc(pname(s.post))+' · entró '+fmt(s.in)+' · debía salir '+fmt(exitDue(s))+'</p><button class="btn small" data-a="fix" data-v="'+s.id+'">Corregir marcas</button></div>'}).join(''):'')+(ab.length?'<h2 class="t-bad">Sin marcar entrada ('+ab.length+')</h2>'+ab.map(planCard).join(''):'')+'';
@@ -991,7 +1048,7 @@ function bossNow(){
   tile=function(c,ic,n,t){return '<div class="eqs '+c+'"><span class="ic">'+icon(ic)+'</span><div><b>'+n+'</b><small>'+t+'</small></div></div>'},
   ago=function(m){return m<60?m+' min':(m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+(m<2880?' día':' días'))};
  var tiles='<div class="eqstats tstats">'+tile('ac','users',on.length,'En turno')+tile('ok','okc',okc,'Controles al día')+tile('warn','clock',l.length,'Controles atrasados')+tile('bad','alert',nov,'Novedad hoy')+'</div>';
- h='<p class="mute sub">Resumen operativo del día: turnos, controles y novedades.</p>'+tiles+forceBoard()+handBoard()+h;
+ h='<p class="mute sub">Resumen operativo del día: turnos, controles y novedades.</p>'+tiles+forceBoard()+handBoard()+moveBox()+h;
  h+='<section class="card nsec"><div class="nh"><span class="tic ac">'+icon('users')+'</span><h2>En turno ('+on.length+')</h2><button class="lnk" data-a="tab" data-v="plan">Ver todos →</button></div>'+
   (on.length?'<div class="tlist0">'+on.map(function(s){var c=ctl(s),e=by('emps',s.emp),p=by('posts',s.post),pl=s.plan?by('plan',s.plan):null,open=!!(ui.pex&&ui.pex[s.id]);
    return '<div class="trowwrap"><button class="trow nrow" data-a="ptoggle" data-v="'+s.id+'" aria-expanded="'+open+'"><span class="tem">'+(e?ava(e):'')+'<span><b>'+esc(ename(s.emp))+'</b><span class="mute">'+esc(e&&e.role||'Guardia')+'</span></span></span><span class="nsv"><span class="rsi">'+icon(svIcon(p))+'</span>'+esc(pname(s.post))+'</span><span class="nhr"><span class="rsi">'+icon('clock')+'</span>'+(pl?hm(pl.start)+' – '+hm(pl.end):'Desde '+hm(s.in))+'</span><span class="tst"><span class="eqst '+(c.late?'bad':'ok')+'">'+icon(c.late?'alert':'okc')+(c.late?plural(c.late,'atrasado','atrasados'):'En curso')+'</span></span><i aria-hidden="true">'+(open?'⌃':'›')+'</i></button>'+(open?'<div class="tdet">'+
@@ -1082,7 +1139,7 @@ function bossCalendar(){
   return '<button class="'+(l.length?(l.some(uncovered)?'u':'c'):'')+(k===today?' today':'')+'" data-a="dayview" data-v="'+k+'" aria-pressed="'+(k===d)+'" aria-label="'+longDay(k)+', '+plural(n,'turno','turnos')+'"><small>'+['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][i]+'</small><span class="dn">'+shortDay(k)+'</span><b>'+(mark||n)+'</b></button>'}).join('')+'</div>'+
  (d===today?'':'<button class="btn small" data-a="dayview" data-v="'+today+'">Volver a hoy</button>')+
  (week.some(function(k){return absences(k).length})?'<p class="mute" style="margin-top:8px"><b>F</b> falta · <b>L</b> licencia. Amarillo: ya hay quien cubra. Rojo: falta definirlo.</p>':'');
- h+=restBoard(week);
+ if(!SUP())h+=restBoard(week);
  var ab=absences(d),pl=db.plan.filter(function(p){return day(p.start)===d}).sort(function(a,b){return a.start-b.start});
  if(vw==='day'){
   h+='<section id="dayview"><div class="sech"><h2>'+longDay(d)+'</h2><span class="mute">'+plural(pl.length,'turno asignado','turnos asignados')+'</span></div>'+
@@ -1547,16 +1604,17 @@ function sitBody(){var mo=val('sm',monthOf(now())),key=[mo,val('fp'),val('fs'),v
  '<div id="sres">'+sitList(l,slice,pg,pages)+'</div>'}
 function sitList(l,slice,pg,pages){return (slice.length?'<div class="card tlist rtab"><div class="trow rhead" aria-hidden="true"><span>Fecha y hora</span><span>Puesto / Servicio</span><span>Situación</span><span>Estado</span><i></i></div>'+slice.map(rRow).join('')+'</div>':'<p class="card mute">No hay situaciones.</p>')+
  '<div class="card rpager"><span class="mute">Mostrando '+slice.length+' de '+l.length+' registros</span><div class="pgs">'+rPager(l.length,pg,pages)+'</div></div>'}
-var SECTIONS=[['res','Residentes','Unidades, vehículos y autorizados','home'],['people','Empleados','Fichas y vencimientos','users'],['plan','Turnos','Quién va, dónde y cuándo','clock'],['reg','Registros','Situaciones e ingresos','list'],['eqp','Equipos','Control mensual por empleado','shield'],['inf','Informe','Resumen para la administración','chart'],['posts','Servicios','Lugares de la empresa','pin'],['equip','Equipos','Control mensual por empleado y por servicio','shield'],['today','Hoy','Quién trabaja ahora y sus controles','chart'],['rules','Reglas','Tolerancia y sanciones de la empresa','doc'],['encs','Encargados','Alta y servicios a cargo','users']];
+var SECTIONS=[['res','Residentes','Unidades, vehículos y autorizados','home'],['people','Empleados','Fichas y vencimientos','users'],['plan','Turnos','Quién va, dónde y cuándo','clock'],['reg','Registros','Situaciones e ingresos','list'],['eqp','Equipos','Control mensual por empleado','shield'],['inf','Informe','Resumen para la administración','chart'],['posts','Servicios','Lugares de la empresa','pin'],['equip','Equipos','Control mensual por empleado y por servicio','shield'],['today','Hoy','Quién trabaja ahora y sus controles','chart'],['rules','Reglas','Tolerancia y sanciones de la empresa','doc'],['encs','Supervisores y encargados','Alta y servicios a cargo','users'],['eval','Encargados a cargo','Evaluación y sanciones','users'],['unif','Uniformes','Entrega y reposición del personal','user'],['curs','Cursos','Vencimientos de cursos del personal','doc'],['pay','Horas y pagos','Control de horas y pagos al personal','clock'],['fact','Facturas','Vencimientos a pagar y a cobrar','fact']];
 function tag(c,t){return '<span class="tag '+c+'">'+t+'</span>'}
 function plural(n,a,b){return n+' '+(n===1?a:b)}
 function menuState(k){
  var t=day(now()),n,h='';
+ if(k==='unif'||k==='curs'||k==='fact'||k==='eval'||k==='pay')return dueState(k);
  if(k==='today'){n=db.shifts.filter(function(s){return !s.out}).length;h=tag(n?'ok':'',n?plural(n,'trabajando','trabajando'):'Nadie en turno');
   var a=absent().length,l=db.shifts.filter(function(s){return !s.out&&ctl(s).late}).length;
   if(a)h+=tag('bad',a+' sin marcar');var ex=lateExits().length,vu=openVul().length;if(ex)h+=tag('bad',plural(ex,'salida sin marcar','salidas sin marcar'));var fa=forceData().filter(function(x){return x.st!=='done'&&x.cls==='bad'}).length;if(fa)h+=tag('bad',plural(fa,'puesto sin cubrir','puestos sin cubrir'));if(vu)h+=tag('bad',plural(vu,'vulnerabilidad','vulnerabilidades'));if(l)h+=tag('bad',plural(l,'control atrasado','controles atrasados'))}
  if(k==='plan'){n=db.plan.filter(function(p){return day(p.start)===t&&livePlan(p)&&!away(p.emp,t)}).length;var ab=absences(t),u=ab.filter(uncovered).length;
-  h=tag('',n?'Hoy: '+plural(n,'turno','turnos'):'Hoy: sin turnos');var ro=ACCT!=='barrio'?restOver(weekOf(t)).length:0;if(ro)h+=tag('warn',plural(ro,'se pasa del límite','se pasan del límite'));if(ab.length)h+=tag(u?'bad':'warn',plural(ab.length,'no viene','no vienen')+(u?' · falta quién cubra':''))}
+  h=tag('',n?'Hoy: '+plural(n,'turno','turnos'):'Hoy: sin turnos');var ro=ACCT!=='barrio'&&!SUP()?restOver(weekOf(t)).length:0;if(ro)h+=tag('warn',plural(ro,'se pasa del límite','se pasan del límite'));if(ab.length)h+=tag(u?'bad':'warn',plural(ab.length,'no viene','no vienen')+(u?' · falta quién cubra':''))}
  if(k==='reg'){var open=db.reports.filter(function(r){return !r.resolved}),ur=open.filter(function(r){return r.urgent}).length;
   h=ur?tag('bad',plural(ur,'urgente','urgentes')):'';h+=tag(open.length?'warn':'ok',open.length?open.length+' sin resolver':'Nada pendiente')}
  if(k==='people'){n=alerts().length;h=tag('',plural(activeEmps().length,'empleado','empleados'))+(n?tag('warn',plural(n,'vencimiento','vencimientos')):'')}
@@ -1584,17 +1642,35 @@ function notices_(){
  if(ab)add('bad','clock',plural(ab,'empleado sin marcar entrada','empleados sin marcar entrada'),'Ver Hoy','tab','today');
  if(late)add('bad','clock',plural(late,'puesto con control atrasado','puestos con controles atrasados'),'Ver Hoy','tab','today');
  if(un)add('bad','cal',plural(un,'ausencia sin cubrir hoy','ausencias sin cubrir hoy'),'Ver Turnos','tab','plan');
- var eb=hasMod('equip')?eqBad():0,ep=hasMod('equip')?eqPending().length:0;
+ var eb=hasMod('equip')&&!SUP()?eqBad():0,ep=hasMod('equip')&&!SUP()?eqPending().length:0;
  if(eb)add('bad','alert',plural(eb,'equipo dañado o faltante','equipos dañados o faltantes'),hasMod('eqp')?'Ver Equipos por servicio':'Ver Equipos',hasMod('eqp')?'eqgo':'tab',hasMod('eqp')?'srv':'equip');
  if(ep)add('warn','shield',plural(ep,'servicio sin control de equipos','servicios sin control de equipos'),'Falta el de '+eqMonth(now()),hasMod('eqp')?'eqgo':'tab',hasMod('eqp')?'srv':'equip');
- var qb=hasMod('eqp')?eqpBad():0,qp=hasMod('eqp')?eqpPending().length:0;
+ var qb=hasMod('eqp')&&!SUP()?eqpBad():0,qp=hasMod('eqp')&&!SUP()?eqpPending().length:0;
  var qa=ACCT==='barrio'?['tab','eqp']:['eqgo','emp'];
  if(qb)add('bad','alert',plural(qb,'equipo dañado o faltante','equipos dañados o faltantes'),ACCT==='barrio'?'Ver Equipos':'Ver Equipos por empleado',qa[0],qa[1]);
  if(qp)add('warn','shield',plural(qp,'empleado sin control de equipos','empleados sin control de equipos'),'Falta el de '+eqMonth(now()),qa[0],qa[1]);
  if(hasMod('people')&&!ENC())alerts().forEach(function(i){add(i.st.c,'shield',esc(i.e.name),i.label+' · '+i.st.t,'ficha',i.e.id+'|'+(i.key==='contrato'?'contrato':'hab'))});
  return l}
 function noticesView(){return notices_().map(function(x){return '<button class="mrow '+x.c+'" data-a="'+x.a+'" data-v="'+x.v+'">'+icon(x.ic)+'<span>'+x.title+'<small>'+x.sub+'</small></span><i aria-hidden="true">›</i></button>'}).join('')||'<p class="card mute">No hay avisos.</p>'}
-function bossHead(){var n=notices_().length;return '<div class="head"><img src="'+LOGO+'" alt="'+COMPANY+'"><div><h3>'+COMPANY+'</h3><p class="mute">'+(ENC()?'Panel del encargado':'Panel de control')+'</p></div><button class="bell" data-a="tab" data-v="alerts" aria-label="Avisos'+(n?': '+n:'')+'">'+icon('bell')+(n?'<em>'+n+'</em>':'')+'</button></div>'}
+function bossHead(){var n=notices_().length;return '<div class="head"><img src="'+LOGO+'" alt="'+COMPANY+'"><div><h3>'+COMPANY+'</h3><p class="mute">'+(ENC()?(SUP()?'Panel del supervisor':'Panel del encargado'):'Panel de control')+'</p></div><button class="bell" data-a="tab" data-v="alerts" aria-label="Avisos'+(n?': '+n:'')+'">'+icon('bell')+(n?'<em>'+n+'</em>':'')+'</button></div>'}
+
+var AREAS=[
+ ['ops','Operaciones','Servicios, supervisores, encargados y eventos del día','pin',[['posts','Servicios','Lugares y consignas de la empresa','pin'],['encs','Supervisores y encargados','Alta y servicios a cargo','users'],['eval','Evaluación de encargados','Notas y sanciones a encargados','users'],['reg','Eventos del día','Novedades, ingresos y situaciones','list']]],
+ ['mesa','Mesa de operaciones','Horas diarias, relevos, retenes y faltantes','chart',[['today','Hoy','Horas, fuerza efectiva y faltantes de todos los servicios','chart'],['plan','Turnos','Relevos de turno y manejo de retenes','clock']]],
+ ['log','Logística','Equipos, uniformes y cursos del personal','shield',[['equip','Equipos','Control mensual de radios, chalecos y armas','shield'],['unif','Uniformes','Entrega y reposición del personal','user'],['curs','Cursos','Vencimientos de cursos del personal','doc']]],
+ ['adm','Administración','Control de horas, pagos y facturas','doc',[['pay','Horas y pagos','Control de horas y pagos al personal','clock'],['fact','Facturas','Vencimientos a pagar y a cobrar','fact']]],
+ ['rrhh','RRHH','Personal, disciplina y reglas','users',[['people','Empleados','Fichas y vencimientos','users'],['disc','Disciplina','Observaciones y sanciones','doc'],['rules','Reglas','Tolerancia y sanciones de la empresa','doc']]]];
+function areasOn(){return ACCT!=='barrio'&&!ENC()}
+function areaOf(t,v,sub){var m={posts:'ops',encs:'ops',eval:'ops',today:'mesa',plan:'mesa',equip:'log',unif:'log',curs:'log',pay:'adm',fact:'adm',people:'rrhh',rules:'rrhh'},vm={serv:'ops',qrpost:'ops',qrpoints:'ops',eq:'log',eqe:'log',ficha:'rrhh',newshift:'mesa',editplan:'mesa',fix:'mesa',newcrit:'ops',newnov:'ops',newdisc:'rrhh'};
+ if(v&&vm[v])return 'ar_'+vm[v];if(t==='reg')return 'ar_'+(sub==='disc'?'rrhh':'ops');if(/^ar_/.test(t))return t;return m[t]?'ar_'+m[t]:(t==='more'?'more':'now')}
+function soon(t,d){return '<div class="card row"><div><b>'+t+'</b><p class="mute">'+d+'</p></div>'+tag('','Próximamente')+'</div>'}
+function areaTile(a,state){return '<button class="tile full" data-a="tab" data-v="ar_'+a[0]+'"><span class="ico">'+icon(a[3])+'</span><div><b>'+a[1]+'</b><span class="mute">'+a[2]+'</span>'+(state||'')+'</div><i aria-hidden="true">›</i></button>'}
+function areaTiles(){var fa=forceData().filter(function(x){return x.st!=='done'&&x.cls==='bad'}).length,ro=restOver(weekOf(day(now()))).length;
+ return AREAS.map(function(a){var st=a[0]==='mesa'?(fa?tag('bad',plural(fa,'puesto sin cubrir','puestos sin cubrir')):tag('ok','Puestos cubiertos')):(a[0]==='adm'?dueState('fact')+dueState('pay'):(a[0]==='log'?dueState('curs')+dueState('unif'):''));return areaTile(a,st)}).join('')}
+function areaView(id){var A_=AREAS.filter(function(a){return a[0]===id})[0];if(!A_){ui.tab='now';return bossHead()+menu()}
+ var h=title('tab','now',A_[1])+notes()+'<p class="mute sub">'+A_[2]+'</p>';
+ if(A_[4].length)h+='<div class="quick">'+A_[4].map(function(x){var dsc=x[0]==='disc';return '<button class="tile full" data-a="'+(dsc?'tabsub':'tab')+'" data-v="'+(dsc?'reg|disc':x[0])+'"><span class="ico">'+icon(x[3])+'</span><div><b>'+x[1]+'</b><span class="mute">'+x[2]+'</span>'+(dsc||x[0]==='people'||x[0]==='posts'||x[0]==='encs'?'':menuState(x[0]))+'</div><i aria-hidden="true">›</i></button>'}).join('')+'</div>';
+ return h}
 function menu(){
  var d=new Date(now()).toLocaleDateString('es-UY',{day:'numeric',month:'long'});
  var stat=function(c,ic,n,label,a,v){return '<button class="stat '+(n?c:'')+'" data-a="'+a+'" data-v="'+v+'">'+icon(ic)+'<b>'+n+'</b>'+label+'</button>'};
@@ -1602,11 +1678,11 @@ function menu(){
  var stats=ENC()?stat('ok','cal',on,'En turno','tab','today')+stat('bad','clock',absent().length,'Sin marcar entrada','tab','today')+stat('warn','alert',db.shifts.filter(function(x){return !x.out&&ctl(x).late}).length,'Controles atrasados','tab','today')+stat('bad','list',db.reports.filter(function(r){return !r.resolved}).length,'Novedades sin resolver','tab','reg'):hasMod('people')?stat('','users',activeEmps().length,'Empleados','goef','')+stat('ok','cal',on,'En turno','tab','today')+stat('warn','clock',count('warn'),'Por vencer','goef','warn')+stat('bad','alert',count('bad'),'Vencidos','goef','bad'):
   stat('','home',db.residents.length,'Residentes','tab','res')+stat('warn','door',db.parcels.filter(function(p){return !p.done}).length,'Paquetes','tab','reg')+stat('ok','list',db.access.filter(function(x){return day(x.sent||x.at)===day(now())}).length,'Ingresos hoy','tab','reg')+stat('warn','alert',db.reports.filter(function(r){return !r.resolved}).length,'Sin resolver','tab','reg');
  return '<div class="hello"><h1>Hola, '+(ENC()&&encName()?encName():ENC()||ACCT==='barrio'?'Encargado':'Empresa')+'</h1><p class="mute">Resumen de hoy, '+d+'</p>'+(scopePosts()?'<p class="mute">Servicios a tu cargo: '+services().map(function(p){return esc(p.name)}).join(' · ')+'</p>':'')+'</div><div class="stats">'+stats+'</div><div id="alert" aria-live="polite"></div>'+
- '<div class="sech"><h2>Accesos rápidos</h2></div><div class="quick">'+SECTIONS.filter(secOn).map(function(x){return '<button class="tile" data-a="tab" data-v="'+x[0]+'"><span class="ico">'+icon(x[3])+'</span><div><b>'+x[1]+'</b><span class="mute">'+x[2]+'</span>'+(x[0]==='people'?'':menuState(x[0]))+'</div><i aria-hidden="true">›</i></button>'}).join('')+'</div>'+
+ '<div class="sech"><h2>'+(areasOn()?'Áreas de la empresa':'Accesos rápidos')+'</h2></div><div class="quick">'+(areasOn()?areaTiles():SECTIONS.filter(secOn).map(function(x){return '<button class="tile" data-a="tab" data-v="'+x[0]+'"><span class="ico">'+icon(x[3])+'</span><div><b>'+x[1]+'</b><span class="mute">'+x[2]+'</span>'+(x[0]==='people'?'':menuState(x[0]))+'</div><i aria-hidden="true">›</i></button>'}).join(''))+'</div>'+
  (hasMod('people')&&!ENC()?'<div class="sech"><h2>Próximos vencimientos</h2><button class="link" data-a="goef" data-v="">Ver todos</button></div>':'')+(!hasMod('people')||ENC()?'':exp.slice(0,3).map(function(i){return '<button class="card person" data-a="ficha" data-v="'+i.e.id+'|'+(i.key==='contrato'?'contrato':'hab')+'">'+ava(i.e)+'<div><b>'+esc(i.e.name)+'</b><p>'+i.label+' · <b class="t-'+i.st.c+'">'+i.st.t+'</b> <span class="mute">('+showDay(i.date)+')</span></p></div></button>'}).join('')||'<p class="card mute">No hay vencimientos próximos.</p>')}
 function moreView(){
  var row=function(a,v,ic,name,sub){return '<button class="mrow" data-a="'+a+'" data-v="'+v+'">'+icon(ic)+'<span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span><i aria-hidden="true">›</i></button>'};
- return (ENC()?'':row('tab','today','chart','Hoy','Quién trabaja ahora y sus controles')+row('tab','posts','pin','Servicios','Lugares, residentes y QR')+(ACCT==='barrio'?'':row('tab','rules','doc','Reglas','Tolerancia y sanciones')))+row('tab','equip','shield','Equipos','Control mensual de radios, chalecos y armas')+row('logout','','out','Cerrar sesión','')}
+ return (ENC()?'':areasOn()?row('tab','ar_adm','doc','Administración','Horas, pagos y facturas')+row('tab','ar_rrhh','users','RRHH','Personal, disciplina y reglas'):row('tab','today','chart','Hoy','Quién trabaja ahora y sus controles')+row('tab','posts','pin','Servicios','Lugares, residentes y QR')+(ACCT==='barrio'?'':row('tab','rules','doc','Reglas','Tolerancia y sanciones')))+(SUP()?row('tab','eval','users','Encargados a cargo','Evaluación y sanciones'):'')+(areasOn()||SUP()?'':row('tab','equip','shield','Equipos','Control mensual de radios, chalecos y armas'))+row('logout','','out','Cerrar sesión','')}
 var wideMq=window.matchMedia('(min-width:1024px)');
 function nav(){
  var t=ui.tab,wide=wideMq.matches,cur,list;
@@ -1617,6 +1693,10 @@ else if(ACCT==='barrio'){cur=t==='res'||t==='reg'||t==='inf'||t==='eqp'?t:(ui.vi
   list=[['now','Inicio','home'],['plan','Turnos','cal'],['reg','Registros','clock'],['today','Hoy','chart'],['more','Más','more']]}
  else{cur=t==='people'||t==='plan'||t==='reg'?t:(t==='more'||t==='posts'||t==='equip'||t==='rules'?'more':'now');
   list=[['now','Inicio','home'],['people','Empleados','users'],['plan','Turnos','cal'],['reg','Registros','clock'],['more','Más','more']]}
+
+ if(SUP()){if(t==='eval')cur=wide?'eval':'more';list=list.filter(function(x){return x[0]!=='equip'});if(wide)list.splice(list.length-1,0,['eval','Encargados','users'])}
+ if(areasOn()){cur=areaOf(t,ui.view,ui.sub);if(cur==='ar_adm'||cur==='ar_rrhh')cur=wide?cur:'more';
+  list=wide?[['now','Inicio','home'],['ar_ops','Operaciones','pin'],['ar_mesa','Mesa de operaciones','chart'],['ar_log','Logística','shield'],['ar_adm','Administración','doc'],['ar_rrhh','RRHH','users'],['logout','Cerrar sesión','out']]:[['now','Inicio','home'],['ar_ops','Operaciones','pin'],['ar_mesa','Mesa','chart'],['ar_log','Logística','shield'],['more','Más','more']]}
  return '<nav class="nav'+(!wide&&list.length>5?' n6':'')+'" aria-label="Secciones">'+(wide?'<div class="estrat side-brand">'+MARK+'<span>EVIGIA</span></div>':'')+list.map(function(x){var own=x[0]==='logout';return '<button data-a="'+(own?x[0]:'tab')+'" data-v="'+(own?'':x[0])+'"'+(cur===x[0]?' aria-current="page"':'')+'>'+icon(x[2])+x[1]+'</button>'}).join('')+(wide&&ui.confirm==='nav'?'<p class="warnnav" role="alert">Tenés cambios sin guardar. Tocá de nuevo para salir.</p>':'')+'</nav>'}
 function title(back,v,text,extra){return '<div class="title"><button class="back" data-a="'+back+'" data-v="'+v+'">'+icon('back')+(v==='now'?'Inicio':'Turnos')+'</button><div class="th"><h1>'+text+'</h1>'+(extra||'')+'</div></div>'}
 function boss(){
@@ -1635,6 +1715,7 @@ function boss(){
  if(ui.view==='newdisc'&&ACCT!=='barrio')return top+discForm();
  if(ui.view==='newnov'&&ACCT!=='barrio')return top+novForm();
  if(ui.view==='newshift')return top+title('tab','plan','Asignar un turno')+newShift();
+ if(/^ar_/.test(ui.tab||'')&&areasOn())return top+areaView(ui.tab.slice(3));
  var sec=SECTIONS.filter(function(x){return x[0]===ui.tab&&secOn(x)})[0];
  if(ui.tab==='more'||ui.tab==='alerts')return title('tab','now',ui.tab==='more'?'Más':'Avisos')+notes()+(ui.tab==='more'?moreView():noticesView());
  if(!sec){ui.tab='now';return bossHead()+notes()+menu()}
@@ -1645,6 +1726,11 @@ function boss(){
  else if(ui.tab==='reg'&&ui.sub==='disc'&&ACCT!=='barrio')b=regSeg('disc')+discBody();
  else if(ui.tab==='rules'&&ACCT!=='barrio')b=rulesView();
  else if(ui.tab==='encs'&&ACCT!=='barrio')b=encsView();
+ else if(ui.tab==='eval'&&ACCT!=='barrio')b=evalView();
+ else if(ui.tab==='unif'&&ACCT!=='barrio')b=uniView();
+ else if(ui.tab==='curs'&&ACCT!=='barrio')b=cursView();
+ else if(ui.tab==='pay'&&ACCT!=='barrio')b=payView();
+ else if(ui.tab==='fact'&&ACCT!=='barrio')b=factView();
  else if(ui.tab==='reg'&&ui.sub==='hist')b=regSeg('hist')+history_();
  else if(ui.tab==='reg'&&ui.sub==='parcels'&&hasMod('paq'))b=regSeg('parcels')+parcelsBoss();
  else if(ui.tab==='reg'&&ui.sub!=='access')b=regSeg('sit')+(ACCT!=='barrio'?'<div class="novbar"><button class="btn main" data-a="view" data-v="newnov">'+icon('plus')+'Cargar novedad</button></div>':'')+sitBody();
@@ -1718,8 +1804,9 @@ var A={
  role:function(v){ui.screen='login';ui.role=v;ui.d={};ui.err=''},
  home:function(){fresh()},
  enter:function(v){if(!OPEN)return;if(v==='adm'||v==='boss')db.session={role:'boss',kind:'adm'};else if(v.indexOf('enc')===0){var gid=v.split(':')[1]||(db.encs&&db.encs[0]?db.encs[0].id:'');db.session={role:'boss',kind:'enc',enc:gid}}else{var e=db.emps.filter(function(x){return x.id===v&&x.active})[0];if(!e)return;db.session={role:'emp',id:e.id}}ui.empOpen=false;ui.encOpen=false;go();ui.tab=null;save()},
- empsel:function(){ui.empOpen=!ui.empOpen;ui.encOpen=false},
- encsel:function(){ui.encOpen=!ui.encOpen;ui.empOpen=false},
+ empsel:function(){ui.empOpen=!ui.empOpen;ui.encOpen=false;ui.supOpen=false},
+ encsel:function(){ui.encOpen=!ui.encOpen;ui.empOpen=false;ui.supOpen=false},
+ supsel:function(){ui.supOpen=!ui.supOpen;ui.empOpen=false;ui.encOpen=false},
  regcrit:function(){go('main','reg');ui.sub='crit'},
  regdisc:function(){go('main','reg');ui.sub='disc'},
  discnew:function(v){var a=String(v).split('|'),e=by('emps',a[0]);go('newdisc');if(!e)return;var g=discSuggest(e);ui.d.d_emp=e.id;ui.d.d_kind=a[1]||(g?g.kind:'obs');ui.d.d_why=a[2]||(g?g.why:'Otro');if(g&&g.why===ui.d.d_why)ui.d.d_text=g.text},
@@ -1733,14 +1820,31 @@ var A={
   if(isNaN(tol)||tol<0||tol>180)return fail('La tolerancia debe estar entre 0 y 180 minutos.');if(isNaN(ob)||ob<0||ob>10)return fail('Las observaciones antes de sancionar van de 0 a 10.');if(isNaN(fa)||fa<0||fa>31)return fail('Las faltas permitidas van de 0 a 31.');
   db.rules={tolMin:tol,tolMode:mode,obsBefore:ob,faltas:fa};ui.d={};ui.err='';ui.msg='Reglas guardadas. El encargado ya las usa.';save()},
  /*r3*/
+ addeval:function(){var E=myEncs(),g=by('encs',val('e_enc',(myEncs()[0]||{}).id||'')),tx=t('e_text'),kd=val('e_kind','eval')==='sanc'?'sanc':'eval';if(!g||!E.some(function(x){return x.id===g.id}))return fail('Elegí un encargado de tus servicios.');if(!tx)return fail('Escribí el motivo o comentario.');
+  db.evals.push({id:uid(),enc:g.id,kind:kd,score:kd==='eval'?(parseInt(val('e_score','4'),10)||4):0,text:tx.slice(0,600),at:now(),by:encName()||'Empresa'});['e_text','e_kind','e_score'].forEach(function(k){delete ui.d[k]});done(kd==='sanc'?'Sanción registrada.':'Evaluación guardada.','main','eval')},
+ addmove:function(){var e=by('emps',val('m_emp',(activeEmps().filter(function(x){return x.post})[0]||{}).id||'')),to=val('m_to',(myServices().filter(function(p){return !p.res})[0]||{}).id||'');if(!e)return fail('Elegí el guardia.');if(!to||!by('posts',to))return fail('Elegí el servicio de destino.');if(e.post===to)return fail('Ese guardia ya está en ese servicio.');
+  var from=e.post,n=now();db.plan.forEach(function(p){if(p.emp===e.id&&p.post===from&&p.end>n)p.post=to});db.shifts.forEach(function(s){if(s.emp===e.id&&!s.out&&s.post===from)s.post=to});e.post=to;
+  db.moves.push({id:uid(),emp:e.id,from:from,to:to,why:t('m_why').slice(0,200),at:n,by:encName()||'Empresa'});delete ui.d.m_why;done(e.name+' pasó a '+pname(to)+'.','main','today')},
+ addunif:function(){var e=by('emps',val('u_emp',(activeEmps()[0]||{}).id||''));if(!e)return fail('Elegí el empleado.');var at=val('u_at',day(now()));if(!at)return fail('Poné la fecha de entrega.');var d=parseDay(at);d.setMonth(d.getMonth()+(parseInt(val('u_months','6'),10)||6));
+  db.unif.push({id:uid(),emp:e.id,item:val('u_item','Camisa'),at:at,renew:day(d.getTime())});done('Entrega registrada.','main','unif')},
+ delunif:function(v){if(ui.confirm!=='delunif'+v){ui.confirm='delunif'+v;return}db.unif=db.unif.filter(function(x){return x.id!==v});ui.confirm=null;done('Entrega quitada.','main','unif')},
+ addcurs:function(){var e=by('emps',val('k_emp',(activeEmps()[0]||{}).id||'')),nm=String(val('k_name','Primeros auxilios')).trim(),d=val('k_date',ahead(365));if(!e)return fail('Elegí el empleado.');if(!nm)return fail('Poné el nombre del curso.');if(!d)return fail('Poné la fecha de vencimiento.');
+  db.curs.push({id:uid(),emp:e.id,name:nm.slice(0,80),date:d});delete ui.d.k_name;done('Curso guardado.','main','curs')},
+ delcurs:function(v){if(ui.confirm!=='delcurs'+v){ui.confirm='delcurs'+v;return}db.curs=db.curs.filter(function(x){return x.id!==v});ui.confirm=null;done('Curso quitado.','main','curs')},
+ saverate:function(){var r=parseFloat(val('p_rate',db.pay.rate));if(!(r>=0))return fail('El valor de la hora tiene que ser un número.');db.pay.rate=r;done('Valor de la hora guardado.','main','pay')},
+ paytog:function(v){var k=monthOf(now())+'|'+v;if(db.pay.paid[k])delete db.pay.paid[k];else db.pay.paid[k]=now();ui.msg='';save()},
+ addfact:function(){var who=t('f_who'),a=money(val('f_amount','')),d=val('f_due',ahead(30));if(!who)return fail('Poné el proveedor o cliente.');if(a===null||!(a>0))return fail('El importe tiene que ser un número mayor a 0, por ejemplo 25.000.');if(!d)return fail('Poné la fecha de vencimiento.');
+  db.facts.push({id:uid(),kind:val('f_kind','pagar')==='cobrar'?'cobrar':'pagar',who:who.slice(0,80),num:t('f_num').slice(0,30),amount:a,due:d,paid:null});['f_who','f_num','f_amount'].forEach(function(k){delete ui.d[k]});done('Factura guardada.','main','fact')},
+ factpaid:function(v){var x=by('facts',v);if(!x)return;x.paid=x.paid?null:now();ui.msg='';save()},
+ delfact:function(v){if(ui.confirm!=='delfact'+v){ui.confirm='delfact'+v;return}db.facts=db.facts.filter(function(x){return x.id!==v});ui.confirm=null;done('Factura quitada.','main','fact')},
  addhand:function(){var sv=myServices(),post=val('h_post',sv[0]?sv[0].id:''),text=t('h_text');if(!post||!sv.some(function(p){return p.id===post}))return fail('Elegí el servicio.');if(!text)return fail('Escribí qué le pasás al que entra.');
   db.hand=db.hand||[];db.hand.push({id:uid(),post:post,text:text.slice(0,600),at:now(),by:encName()||(ENC()?'Encargado':'Empresa')});delete ui.d.h_text;done('Traspaso guardado. Lo ve quien releva.','main','today')},
  addslot:function(){var p=by('posts',ui.srv),nm=t('sl_name'),fr=val('sl_from',''),to=val('sl_to',''),nd=parseInt(val('sl_need','1'),10);if(!p)return;if(!nm)return fail('Ponele un nombre a la franja.');if(!fr||!to||fr===to)return fail('Revisá el horario: desde y hasta no pueden ser iguales.');if(!(nd>0))return fail('Indicá cuántas personas se necesitan.');
   p.slots=p.slots||[];p.slots.push({id:uid(),name:nm,from:fr,to:to,need:nd});['sl_name','sl_from','sl_to','sl_need'].forEach(function(k){delete ui.d[k]});ui.err='';ui.msg='Franja agregada.';save()},
  delslot:function(v){if(ui.confirm!=='delslot'+v){ui.confirm='delslot'+v;return}var p=by('posts',ui.srv);if(!p)return;p.slots=(p.slots||[]).filter(function(x){return x.id!==v});ui.confirm=null;ui.msg='Franja quitada.';save()},
- etoggle:function(v){var a=v.split('|'),g=by('encs',a[0]);if(!g)return;var i=g.posts.indexOf(a[1]);if(i>-1)g.posts.splice(i,1);else g.posts.push(a[1]);ui.msg='';save()},
- saveenc:function(v){var g=by('encs',v),n=t('gn_'+v);if(!g)return;if(!n)return fail('Poné el nombre del encargado.');g.name=n.slice(0,60);delete ui.d['gn_'+v];done('Encargado guardado.','main','encs')},
- addenc:function(){var n=t('g_name');if(!n)return fail('Poné el nombre del encargado.');db.encs.push({id:'g'+uid(),name:n.slice(0,60),posts:[]});delete ui.d.g_name;done('Encargado dado de alta. Elegí qué servicios tiene a cargo.','main','encs')},
+ etoggle:function(v){var a=v.split('|'),g=by('encs',a[0]);if(!g)return;var i=g.posts.indexOf(a[1]);if(g.kind==='sup'){if(i>-1)g.posts.splice(i,1);else g.posts.push(a[1])}else g.posts=i>-1?[]:[a[1]];ui.msg='';save()},
+ saveenc:function(v){var g=by('encs',v),n=t('gn_'+v);if(!g)return;if(!n)return fail('Poné el nombre.');g.name=n.slice(0,60);delete ui.d['gn_'+v];done('Encargado guardado.','main','encs')},
+ addenc:function(){var n=t('g_name');if(!n)return fail('Poné el nombre.');var kd=val('g_kind','enc')==='sup'?'sup':'enc';db.encs.push({id:'g'+uid(),name:n.slice(0,60),kind:kd,posts:[]});delete ui.d.g_name;delete ui.d.g_kind;done((kd==='sup'?'Supervisor':'Encargado')+' dado de alta. Elegí qué '+(kd==='sup'?'servicios tiene':'servicio tiene')+' a cargo.','main','encs')},
  delenc:function(v){if(ui.confirm!=='delenc'+v){ui.confirm='delenc'+v;return}db.encs=db.encs.filter(function(g){return g.id!==v});ui.confirm=null;done('Encargado quitado.','main','encs')},
  addcrit:function(){var sv=myServices(),kind=val('c_kind',CRITK[0]),post=val('c_post',sv.length===1?sv[0].id:''),text=t('c_text'),at=new Date(val('c_at',local(now()))).getTime();
   if(!post||!sv.some(function(p){return p.id===post}))return fail('Elegí el servicio.');if(!text)return fail('Contá qué pasó.');if(isNaN(at))at=now();
@@ -1757,6 +1861,7 @@ var A={
  logout:function(){db.session=null;save();fresh()},
  tab:function(v){ui.ef=null;if(v==='plan'&&ui.view!=='newshift'){ui.day=null;ui.cm=null}if(v!=='plan')ui.cm=null;go('main',v);ui.sub=null},
  sub:function(v){go('main',ui.tab);ui.sub=v},
+ tabsub:function(v){var a=v.split('|');A.tab(a[0]);ui.sub=a[1]},
  ficha:function(v){var a=v.split('|');ui.acc=null;ui.cm=a[2]?a[2].slice(0,7):(ui.tab==='plan'&&ui.day?ui.day.slice(0,7):null);go('ficha','people');ui.emp=a[0];ui.sec=a[1]},
  acc:function(v){var o=ui.acc||{};o[v]=!o[v];ui.acc=o},
  sec:function(v){ui.sec=v;ui.msg='';ui.err='';ui.sel=[];dropDraft('l_')},
@@ -2043,7 +2148,7 @@ app.addEventListener('click',function(ev){
  try{if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}else if(ac.state==='suspended')ac.resume()}catch(e){}
  if(wideMq.matches&&b.closest('.nav')&&ui.view!=='main'&&(Object.keys(ui.d).length||ui.photos.length)&&ui.confirm!=='nav'){ui.confirm='nav';render();return}
  var a=b.getAttribute('data-a'),before=ui.view+ui.tab+ui.screen+ui.sec+ui.sub+(db.session&&db.session.role);
- var err=ui.err;if(['delres','reset','back','baja','sback','quitsrv','delpay','delplan','delleave','rdel','rend','audel','eqdel','delslot','delenc'].indexOf(a)<0)ui.confirm=null;
+ var err=ui.err;if(['delres','reset','back','baja','sback','quitsrv','delpay','delplan','delleave','rdel','rend','audel','eqdel','delslot','delenc','delunif','delcurs','delfact'].indexOf(a)<0)ui.confirm=null;
  A[a](b.getAttribute('data-v'));
  render();
  if(before!==ui.view+ui.tab+ui.screen+ui.sec+ui.sub+(db.session&&db.session.role))window.scrollTo(0,0);
