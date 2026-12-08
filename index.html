@@ -308,6 +308,7 @@ body:has(#app.wide) .demo{margin-left:248px}
 .card .row.drow{flex-wrap:wrap;gap:8px}.dwho{flex:1 1 170px}
 @media(max-width:699px){.rtabs{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.rtabs .btn{flex:0 0 auto;width:auto!important;min-width:136px;padding:8px 16px;scroll-snap-align:start}}
 .rulecard p{margin:4px 0}.rulecard .btn{margin-top:8px}
+.lcontact{margin-top:18px;padding:14px;border:1px solid rgba(34,197,94,.45);background:rgba(34,197,94,.1);border-radius:14px;display:grid;gap:8px}.lcontact b{font-size:17px}.lcontact .btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.lcontact .i{width:20px;height:20px}
 .flist{padding:0 12px 12px;display:grid;gap:10px}.frow{border:1px solid rgba(148,163,184,.25);border-left-width:6px;border-radius:12px;padding:10px 12px;background:rgba(148,163,184,.08);color:inherit}.frow.ok{border-left-color:#22c55e;background:rgba(34,197,94,.12)}.frow.warn{border-left-color:#eab308;background:rgba(234,179,8,.12)}.frow.bad{border-left-color:#ef4444;background:rgba(239,68,68,.14)}.frow.dim{opacity:.5}.frow .fh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.frow .fh .tag{margin-left:auto}.fn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fnm{background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.4);border-radius:999px;padding:3px 10px;font-size:14px;color:inherit}.fnm.in{border-color:#22c55e;color:#4ade80}.fnm.ret{border-style:dashed}.hlist{margin-top:12px;display:grid;gap:8px}.hrow{border-left:4px solid #3b82f6;background:rgba(59,130,246,.12);border-radius:8px;padding:8px 12px}.encard{margin-bottom:12px}
 .nav button{text-align:left}@media(max-width:1023px){.nav button{text-align:center}}
 .demo{background:#1a2333;color:#fff;text-align:center;font-weight:600;font-size:14px;line-height:1.35;padding:8px 14px}
@@ -549,7 +550,9 @@ function tel(n){return String(n).replace(/[^0-9+*]/g,'')}
 
 /* ---------- piezas ---------- */
 var MARK='<svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M2 3h26v6H2zM2 12h18v6H2zM2 21h26v6H2z"/></svg>';
+var WAURL='https://wa.me/59894501417?text='+encodeURIComponent('Hola, probé la demo de EVIGIA y quiero información para contratar el servicio.');
 var ICONS={
+chat:'<path d="M4 5.5h16v11H9.5L5 20.5v-4H4z"/><path d="M8 10h8M8 13h5"/>',
 home:'<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5a3.2 3.2 0 010 6.2M18 14.4c2.2.8 3.5 2.8 3.5 5.6"/>',
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -618,6 +621,7 @@ function login(){var op=!!ui.empOpen,hasE=ACCT!=='barrio'&&db.encs&&db.encs.some
  (so?'<div class="lemps"><p class="mute">¿Con qué supervisor de ejemplo querés entrar?</p>'+db.encs.filter(function(g){return g.kind==='sup'}).map(function(g){return '<button class="btn" data-a="enter" data-v="enc:'+g.id+'">'+esc(g.name)+'<small>'+g.posts.map(function(id){return esc(pname(id))}).join(' · ')+'</small></button>'}).join('')+'</div>':'')+
  (eo?'<div class="lemps"><p class="mute">¿Con qué encargado de ejemplo querés entrar?</p>'+db.encs.filter(function(g){return g.kind!=='sup'}).map(function(g){return '<button class="btn" data-a="enter" data-v="enc:'+g.id+'">'+esc(g.name)+'<small>'+g.posts.map(function(id){return esc(pname(id))}).join(' · ')+'</small></button>'}).join('')+'</div>':'')+
  (op?'<div class="lemps"><p class="mute">¿Con qué empleado de ejemplo querés entrar?</p>'+db.emps.filter(function(x){return x.active&&x.user}).map(function(x){return '<button class="btn" data-a="enter" data-v="'+x.id+'" data-user="'+esc(x.user)+'">'+esc(x.name)+'<small>'+esc(x.role||'')+'</small></button>'}).join('')+'</div>':'')+
+ '<div class="lcontact"><b>¿Querés adquirir el servicio?</b><p class="mute">Comunicate con nosotros por WhatsApp: +598 94 501 417</p><a class="btn main" href="'+WAURL+'" target="_blank" rel="noopener">'+icon('chat')+'Escribir por WhatsApp</a></div>'+
  '<p class="mute lnote">Demostración: los datos son de ejemplo y quedan solo en este dispositivo.</p></div></div>'}
 function ctlCard(s){
  var c=ctl(s);
@@ -1715,7 +1719,7 @@ function menu(){
  (hasMod('people')&&!ENC()?'<div class="sech"><h2>Próximos vencimientos</h2><button class="link" data-a="goef" data-v="">Ver todos</button></div>':'')+(!hasMod('people')||ENC()?'':exp.slice(0,3).map(function(i){return '<button class="card person" data-a="ficha" data-v="'+i.e.id+'|'+(i.key==='contrato'?'contrato':'hab')+'">'+ava(i.e)+'<div><b>'+esc(i.e.name)+'</b><p>'+i.label+' · <b class="t-'+i.st.c+'">'+i.st.t+'</b> <span class="mute">('+showDay(i.date)+')</span></p></div></button>'}).join('')||'<p class="card mute">No hay vencimientos próximos.</p>')}
 function moreView(){
  var row=function(a,v,ic,name,sub){return '<button class="mrow" data-a="'+a+'" data-v="'+v+'">'+icon(ic)+'<span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span><i aria-hidden="true">›</i></button>'};
- return (ENC()?'':areasOn()?row('tab','ar_adm','doc','Administración','Horas, pagos y facturas')+row('tab','ar_rrhh','users','RRHH','Personal, disciplina y reglas'):row('tab','today','chart','Hoy','Quién trabaja ahora y sus controles')+row('tab','posts','pin','Servicios','Lugares, residentes y QR')+(ACCT==='barrio'?'':row('tab','rules','doc','Reglas','Tolerancia y sanciones')))+(SUP()?row('tab','people','users','Personal de mis servicios','Fichas, faltas y disciplina')+row('tab','eval','users','Encargados a cargo','Evaluación y sanciones'):'')+(ENC()&&ACCT!=='barrio'?row('tab','rep','list',SUP()?'Reportes de encargados':'Reportar al supervisor',SUP()?'Lo que te informan desde los servicios':'Novedades, consignas y conducta'):'')+(areasOn()?'':row('tab','equip','shield','Equipos','Control mensual de radios, chalecos y armas'))+row('logout','','out','Cerrar sesión','')}
+ return (ENC()?'':areasOn()?row('tab','ar_adm','doc','Administración','Horas, pagos y facturas')+row('tab','ar_rrhh','users','RRHH','Personal, disciplina y reglas'):row('tab','today','chart','Hoy','Quién trabaja ahora y sus controles')+row('tab','posts','pin','Servicios','Lugares, residentes y QR')+(ACCT==='barrio'?'':row('tab','rules','doc','Reglas','Tolerancia y sanciones')))+(SUP()?row('tab','people','users','Personal de mis servicios','Fichas, faltas y disciplina')+row('tab','eval','users','Encargados a cargo','Evaluación y sanciones'):'')+(ENC()&&ACCT!=='barrio'?row('tab','rep','list',SUP()?'Reportes de encargados':'Reportar al supervisor',SUP()?'Lo que te informan desde los servicios':'Novedades, consignas y conducta'):'')+(areasOn()?'':row('tab','equip','shield','Equipos','Control mensual de radios, chalecos y armas'))+row('wa','','chat','Contratar el servicio','Escribinos por WhatsApp: +598 94 501 417')+row('logout','','out','Cerrar sesión','')}
 var wideMq=window.matchMedia('(min-width:1024px)');
 function nav(){
  var t=ui.tab,wide=wideMq.matches,cur,list;
@@ -1731,7 +1735,8 @@ else if(ACCT==='barrio'){cur=t==='res'||t==='reg'||t==='inf'||t==='eqp'?t:(ui.vi
  else if(ENC()&&ACCT!=='barrio'){if(t==='rep')cur=wide?'rep':'more';if(wide)list.splice(list.length-1,0,['rep','Reportar','list'])}
  if(areasOn()){cur=areaOf(t,ui.view,ui.sub);if(cur==='ar_adm'||cur==='ar_rrhh')cur=wide?cur:'more';
   list=wide?[['now','Inicio','home'],['ar_ops','Operaciones','pin'],['ar_mesa','Mesa de operaciones','chart'],['ar_log','Logística','shield'],['ar_adm','Administración','doc'],['ar_rrhh','RRHH','users'],['logout','Cerrar sesión','out']]:[['now','Inicio','home'],['ar_ops','Operaciones','pin'],['ar_mesa','Mesa','chart'],['ar_log','Logística','shield'],['more','Más','more']]}
- return '<nav class="nav'+(!wide&&list.length>5?' n6':'')+'" aria-label="Secciones">'+(wide?'<div class="estrat side-brand">'+MARK+'<span>EVIGIA</span></div>':'')+list.map(function(x){var own=x[0]==='logout';return '<button data-a="'+(own?x[0]:'tab')+'" data-v="'+(own?'':x[0])+'"'+(cur===x[0]?' aria-current="page"':'')+'>'+icon(x[2])+x[1]+'</button>'}).join('')+(wide&&ui.confirm==='nav'?'<p class="warnnav" role="alert">Tenés cambios sin guardar. Tocá de nuevo para salir.</p>':'')+'</nav>'}
+ if(wide)list.splice(list.length-1,0,['wa','Contratar','chat']);
+ return '<nav class="nav'+(!wide&&list.length>5?' n6':'')+'" aria-label="Secciones">'+(wide?'<div class="estrat side-brand">'+MARK+'<span>EVIGIA</span></div>':'')+list.map(function(x){var own=x[0]==='logout'||x[0]==='wa';return '<button data-a="'+(own?x[0]:'tab')+'" data-v="'+(own?'':x[0])+'"'+(cur===x[0]?' aria-current="page"':'')+'>'+icon(x[2])+x[1]+'</button>'}).join('')+(wide&&ui.confirm==='nav'?'<p class="warnnav" role="alert">Tenés cambios sin guardar. Tocá de nuevo para salir.</p>':'')+'</nav>'}
 function title(back,v,text,extra){return '<div class="title"><button class="back" data-a="'+back+'" data-v="'+v+'">'+icon('back')+(v==='now'?'Inicio':'Turnos')+'</button><div class="th"><h1>'+text+'</h1>'+(extra||'')+'</div></div>'}
 function boss(){
  var top='<div id="alert" aria-live="polite"></div>';
@@ -1839,6 +1844,7 @@ var A={
  role:function(v){ui.screen='login';ui.role=v;ui.d={};ui.err=''},
  home:function(){fresh()},
  enter:function(v){if(!OPEN)return;if(v==='adm'||v==='boss')db.session={role:'boss',kind:'adm'};else if(v.indexOf('enc')===0){var gid=v.split(':')[1]||(db.encs&&db.encs[0]?db.encs[0].id:'');db.session={role:'boss',kind:'enc',enc:gid}}else{var e=db.emps.filter(function(x){return x.id===v&&x.active})[0];if(!e)return;db.session={role:'emp',id:e.id}}ui.empOpen=false;ui.encOpen=false;go();ui.tab=null;save()},
+ wa:function(){window.open(WAURL,'_blank','noopener')},
  empsel:function(){ui.empOpen=!ui.empOpen;ui.encOpen=false;ui.supOpen=false},
  encsel:function(){ui.encOpen=!ui.encOpen;ui.empOpen=false;ui.supOpen=false},
  supsel:function(){ui.supOpen=!ui.supOpen;ui.empOpen=false;ui.encOpen=false},
