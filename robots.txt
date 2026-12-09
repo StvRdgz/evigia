@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stvrdgz.github.io/evigia/sitemap.xml
+Sitemap: https://evigia.app/sitemap.xml
